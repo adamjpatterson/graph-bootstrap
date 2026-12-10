@@ -14,7 +14,7 @@ current investigation. Carry out one concrete contribution, then leave
 the working state ready to resume.
 ```
 
-The graph asks the model to make one concrete contribution, then summarize where the inquiry stands so it can continue. Subsequent turns resume from that summary; they do not need another bootstrap.
+The graph asks the model to make one concrete contribution, then summarize where the inquiry stands so it can continue. On every subsequent turn, the model resumes at `q:Orient` and applies the loop to the new input and retained state until you pause or end the process. No repeated bootstrap is needed. This includes standalone questions and changes of topic. Each response includes a brief cycle record of the task, action, result, state revision, and position in the loop.
 
 ## Explore the process
 
@@ -62,7 +62,7 @@ flowchart TD
     Act --> Compare
     Compare --> Revise
     Revise --> Yield
-    Yield -->|Resume on the next authorized turn| Orient
+    Yield -->|Resume on every subsequent turn| Orient
     Yield -->|Change direction| Reframe
     Reframe --> Orient
     Yield -->|When warranted| Stop
