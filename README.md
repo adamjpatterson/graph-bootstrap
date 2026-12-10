@@ -93,7 +93,8 @@ a model follows the algorithm over an extended conversation remains an open ques
 | --- | --- |
 | [graph.ttl](graph.ttl) | The original operational graph |
 | [bootstrap.txt](bootstrap.txt) | The bootstrap prompt |
-| [AGENTS.md](AGENTS.md) | Repository maintenance guidance, separate from the payload |
+| [AGENTS.md](AGENTS.md) | Minimal file-loading guidance |
+| [MAINTENANCE.md](MAINTENANCE.md) | Repository maintenance guidance; load explicitly for maintenance |
 | [validate.py](validate.py) | Structural and bootstrap consistency checks |
 | [requirements.txt](requirements.txt) | Validation dependency |
 | [knowledge-graph-view.svg](knowledge-graph-view.svg) | Exported view of the graph |
