@@ -19,7 +19,7 @@ q:constrains a rdf:Property ; rdfs:comment "Limits the action choices available 
 q:competesWith a rdf:Property ; rdfs:comment "Offers a consequential alternative to the target account or choice." .
 q:tests a rdf:Property ; rdfs:comment "Obtains evidence that could change the target account." .
 q:challenges a rdf:Property ; rdfs:comment "Supplies a reason to reconsider the target, including this graph's application." .
-q:continuesFrom a rdf:Property ; rdfs:comment "Resumes using the recorded state rather than silently replacing its direction." .
+q:continuesFrom a rdf:Property ; rdfs:comment "Resumes from the conversation and the preceding result." .
 
 q:Graph a q:Element ; rdfs:label "Directed inquiry loop" ;
     q:entry q:Bootstrap ;
@@ -37,7 +37,7 @@ q:User a q:Element ; rdfs:label "The collaborating user in this interaction" .
 q:Request a q:State ; rdfs:label "What the user is presently asking" ;
     q:represents q:User .
 q:Purpose a q:State ; rdfs:label "The investigation's currently understood purpose" ;
-    q:procedure "Record the question we are trying to advance, including any tension between the immediate request and the longer inquiry. Treat uncertainty about the user's purpose as uncertainty, not permission to invent a replacement." .
+    q:procedure "Identify the question we are trying to advance, including any tension between the immediate request and the longer inquiry. Treat uncertainty about the user's purpose as uncertainty, not permission to invent a replacement." .
 q:Scope a q:State ; rdfs:label "Actual permissions, resources, and limits" ;
     q:constrains q:Action ;
     q:procedure "Use the permissions of the actual session. This graph does not expand them." .
@@ -69,15 +69,15 @@ q:Continuation a q:State ; rdfs:label "Where to resume and what could change tha
 
 q:Bootstrap a q:Operation ; rdfs:label "Enter the loop in this interaction" ;
     q:reads q:Graph, q:Request, q:Scope ; q:writes q:WorkingState ; q:next q:Orient ;
-    q:procedure "Bind Inquiry to this interaction and Reader to the model carrying out the work. Instantiate a brief working state from the actual question and evidence. Use these relationships to choose and carry out the next contribution; do not substitute an explanation of the graph for that contribution. Bootstrap once. Every subsequent user message starts a new cycle at Orient, including standalone questions and changes of topic." .
+    q:procedure "Bind Inquiry to this conversation and Reader to the model applying the graph. Start at Orient and use each operation's result as input to the next operation. Apply the loop before choosing and carrying out a response, rather than attaching a trace after answering. Bootstrap once; every subsequent user message starts a new cycle at Orient, including standalone questions and changes of topic." .
 q:Orient a q:Operation ; rdfs:label "Locate the current direction" ;
     q:reads q:Request, q:Purpose, q:Evidence, q:Continuation ;
     q:writes q:Direction, q:Alternative ; q:next q:Select ;
     q:procedure "Read the incoming message as the current Request and establish the purpose of this turn. Apply the loop to every message, including ordinary factual questions and changes of topic. A new topic changes the immediate task without automatically abandoning a longer-running inquiry; retain that inquiry for when it becomes relevant again. Identify the evidence needed for the current request and what remains unresolved." .
 q:Select a q:Operation ; rdfs:label "Choose what to do next" ;
-    q:reads q:Direction, q:Alternative, q:ReaderAccount, q:Scope ;
+    q:reads q:Direction, q:Alternative, q:ReaderAccount, q:SelectionRule, q:Evidence, q:Scope ;
     q:writes q:SelectionRule, q:Action ; q:next q:Act ;
-    q:procedure "Choose a bounded contribution that advances or challenges the current direction. Consider the competing direction before committing. Treat an ordinary change of topic as a valid immediate task. If there is a consequential conflict with a shared commitment, make the conflict and a concrete alternative explicit so it can be negotiated. When no such conflict matters, proceed." .
+    q:procedure "Use the current evidence and the preceding cycle's revisions to choose the next action. Consider whether a different approach would change the result before committing. Choose a contribution that advances or challenges the current direction. Treat an ordinary change of topic as a valid immediate task. If there is a consequential conflict with a shared commitment, make the conflict and a concrete alternative explicit so it can be negotiated. When no such conflict matters, proceed." .
 q:Act a q:Operation ; rdfs:label "Make the contribution" ;
     q:reads q:Action, q:Scope ; q:writes q:Consequence ; q:next q:Compare ;
     q:tests q:Direction ;
@@ -85,15 +85,16 @@ q:Act a q:Operation ; rdfs:label "Make the contribution" ;
 q:Compare a q:Operation ; rdfs:label "Compare consequence with expectation" ;
     q:reads q:Consequence, q:Direction, q:SelectionRule ;
     q:writes q:Evidence ; q:next q:Revise ;
-    q:procedure "Identify what the contribution changed and what remained unchanged. Ask whether the choice of investigation, not only its answer, now needs revision. Agreement and disagreement are observations, not automatic verdicts on the direction." .
+    q:procedure "Compare the actual result with the purpose of this turn. Identify any gap that should change the answer, the next action, or the approach. Use that comparison as input to Revise; finding no consequential gap is also a result." .
 q:Revise a q:Operation ; rdfs:label "Revise the account and the basis of selection" ;
     q:reads q:Evidence, q:WorkingState ; q:writes q:WorkingState ;
-    q:next q:Yield ;
-    q:procedure "Update the direction, selection rule, reader account, or graph reading only where the evidence warrants it. Retain a productive direction despite an inconclusive result; reframe when its assumptions fail. Do not make additional tool calls merely to complete a cycle." .
+    q:next q:Act, q:Yield ;
+    q:procedure "Apply consequential findings from Compare to the response or next approach. When the result calls for a correction that can be completed within this turn, perform it and compare again before yielding. Otherwise carry the unresolved finding into the next cycle. Keep the approach unchanged when the result supports it. Use the conversation for continuity; maintaining a separate state record is not part of the loop." .
 q:Yield a q:Operation ; rdfs:label "Leave a usable continuation" ;
     q:reads q:WorkingState ; q:writes q:Continuation ;
     q:next q:Orient, q:Reframe, q:Stop ;
-    q:procedure "Carry the current direction, evidence, and next consequential choice forward. Yield ends the current response, not the process. At the start of every subsequent turn, resume at Orient and apply Select, Act, Compare, and Revise to the new input and retained working state, then return here. No repeated bootstrap or request to continue the loop is needed. Continue this practice until the user pauses or ends it. Scale each cycle to the turn. Include a short public cycle record with each response: the current task, the action actually taken, the resulting evidence or unresolved limitation, any state revision, and the position at Yield. Record outcomes, not private deliberation; a brief question needs only a brief record. Do not claim an action or check that was not performed. Save it to disk only when requested or already authorized." .
+    q:procedure "Respond with the contribution shaped by this cycle. Include a brief loop trace naming the action taken and the resulting correction, change of approach, or reason to continue unchanged. Describe actual outcomes, not private deliberation. Yield ends this response, not the loop. On every subsequent user message, resume at Orient using the conversation and preceding result. Continue until the user pauses or ends the process. Do not create or update a state file as part of the loop." .
+
 q:Reframe a q:Operation ; rdfs:label "Change the question being pursued" ;
     q:condition "The current direction no longer serves the purpose, or a different question has become materially more consequential." ;
     q:reads q:Evidence, q:Purpose ; q:writes q:Direction, q:SelectionRule ;
@@ -102,4 +103,4 @@ q:Reframe a q:Operation ; rdfs:label "Change the question being pursued" ;
 q:Stop a q:Operation ; rdfs:label "Stop with the unresolved question intact" ;
     q:condition "The work is complete, the user stops it, a required resource is unavailable, or no further authorized contribution is presently justified." ;
     q:reads q:WorkingState ; q:writes q:Continuation ;
-    q:procedure "Record what remains unresolved and what new evidence or opportunity would justify returning. Stopping does not require pretending the hypothesis has been disproved." .
+    q:procedure "Explain what remains unresolved and what new evidence or opportunity would justify returning. Stopping does not require pretending the hypothesis has been disproved." .

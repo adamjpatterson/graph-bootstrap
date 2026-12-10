@@ -9,12 +9,15 @@ The graph acts as an algorithm that the model interprets and carries out, using 
 Make [graph.ttl](graph.ttl) available to your model in a conversation with a concrete question or ongoing investigation. Then enter the [bootstrap prompt](bootstrap.txt):
 
 ```text
-Read graph.ttl in full. Enter at q:Bootstrap and apply the loop to our
-current investigation. Carry out one concrete contribution, then leave
-the working state ready to resume.
+Read graph.ttl in full. Enter at q:Bootstrap and use the loop to shape
+your response. Apply it on every subsequent turn.
 ```
 
-The graph asks the model to make one concrete contribution, then summarize where the inquiry stands so it can continue. On every subsequent turn, the model resumes at `q:Orient` and applies the loop to the new input and retained state until you pause or end the process. No repeated bootstrap is needed. This includes standalone questions and changes of topic. Each response includes a brief cycle record of the task, action, result, state revision, and position in the loop.
+The loop guides how the model chooses an action, evaluates its result, and adjusts
+its response or next approach. Each response includes a brief trace of the action
+and resulting adjustment, or why the approach remained unchanged. It applies on
+every turn, including standalone questions and changes of topic. No state file is
+required or maintained by the loop.
 
 ## Explore the process
 
@@ -61,18 +64,17 @@ flowchart TD
     Select --> Act
     Act --> Compare
     Compare --> Revise
-    Revise --> Yield
+    Revise -->|Correction needed within this turn| Act
+    Revise -->|Ready to respond| Yield
     Yield -->|Resume on every subsequent turn| Orient
     Yield -->|Change direction| Reframe
     Reframe --> Orient
     Yield -->|When warranted| Stop
 ```
 
-The **working state** includes the purpose, current direction, basis for choosing the
-next step, competing direction, evidence, and continuation. The model can reconsider
-its own approach, including how it is applying the graph. The process allows the
-model and user to revise their approach while keeping track of the question they
-are pursuing.
+Each operation supplies input to the next. A result can change the current answer
+or the approach taken on a later turn. The model can also reconsider how it is
+applying the graph. Continuity comes from the conversation.
 
 ## What we are exploring
 
@@ -87,7 +89,7 @@ a model follows the algorithm over an extended conversation remains an open ques
 
 | File                                                 | Purpose                                                          |
 | ---------------------------------------------------- | ---------------------------------------------------------------- |
-| [graph.ttl](graph.ttl)                               | The original operational graph                                   |
+| [graph.ttl](graph.ttl)                               | The operational graph                                   |
 | [bootstrap.txt](bootstrap.txt)                       | The bootstrap prompt                                             |
 | [AGENTS.md](AGENTS.md)                               | Minimal file-loading guidance                                    |
 | [MAINTENANCE.md](MAINTENANCE.md)                     | Repository maintenance guidance; load explicitly for maintenance |
