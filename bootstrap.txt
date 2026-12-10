@@ -1,0 +1,3 @@
+Read graph.ttl in full. Enter at q:Bootstrap and apply the loop to our
+current investigation. Carry out one concrete contribution, then leave
+the working state ready to resume.

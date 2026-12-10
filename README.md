@@ -1,0 +1,98 @@
+# Graph Bootstrap: A Self-Referential Process for Inquiry
+
+Graph Bootstrap is an experimental process expressed as an RDF graph in Turtle
+format. It combines working state with procedures for choosing a direction,
+acting, considering consequences, and revising the inquiry.
+
+The graph includes the model's account of its own contribution and its application
+of the graph among the things it can reconsider. The graph acts as an algorithm
+that the model interprets and carries out, using relationships and procedures to
+guide the inquiry.
+
+## Use the graph
+
+Make [graph.ttl](graph.ttl) available to your model in a conversation with a concrete
+question or ongoing investigation. Then enter the [bootstrap prompt](bootstrap.txt):
+
+```text
+Read graph.ttl in full. Enter at q:Bootstrap and apply the loop to our
+current investigation. Carry out one concrete contribution, then leave
+the working state ready to resume.
+```
+
+The graph asks for one bounded contribution and a concise working state from which
+to continue. That state can remain in the conversation. Saving a state file is
+optional and depends on your instructions and the model's available tools.
+Subsequent turns resume from the working state; they do not need another bootstrap.
+
+## View the graph
+
+Use [Turtle Explorer](https://github.com/adamjpatterson/ttl-explorer) to explore
+nodes, relationships, and properties in an interactive viewer.
+
+```console
+pip install ttl-explorer
+ttl-explorer graph.ttl --open
+```
+
+This creates `graph.html` and opens it in your browser. The generated viewer works
+offline. See the [Turtle Explorer documentation](https://github.com/adamjpatterson/ttl-explorer#usage)
+for more options.
+
+## The process
+
+```mermaid
+flowchart TD
+    Bootstrap --> Orient
+    Orient --> Select
+    Select --> Act
+    Act --> Compare
+    Compare --> Revise
+    Revise --> Yield
+    Yield -->|Resume on the next authorized turn| Orient
+    Yield -->|Change direction| Reframe
+    Reframe --> Orient
+    Yield -->|When warranted| Stop
+```
+
+The working state includes the purpose, current direction, basis for choosing the
+next step, competing direction, evidence, and continuation. The process also makes
+its own application revisable. The process allows the model and user to revise
+their approach while keeping track of the question they are pursuing.
+
+## What we are exploring
+
+Can a self-referential process help a model maintain and revise a direction of
+inquiry across a collaboration?
+
+This prototype combines relational structure with explicit procedural instructions.
+Any observed effect could come from either or their combination. How consistently
+a model follows the algorithm over an extended conversation remains an open question.
+
+## Files
+
+| File | Purpose |
+| --- | --- |
+| [graph.ttl](graph.ttl) | The original operational graph |
+| [bootstrap.txt](bootstrap.txt) | The bootstrap prompt |
+| [AGENTS.md](AGENTS.md) | Repository maintenance guidance, separate from the payload |
+| [validate.py](validate.py) | Structural and bootstrap consistency checks |
+| [requirements.txt](requirements.txt) | Validation dependency |
+| [knowledge-graph-view.svg](knowledge-graph-view.svg) | Exported view of the graph |
+
+## Validation
+
+For maintenance, use Python 3.10 or later:
+
+```console
+python -m pip install -r requirements.txt
+python validate.py
+```
+
+The script checks Turtle syntax, local term definitions, connectivity including
+predicate terms, operation targets, and agreement between the bootstrap prompt
+and its README example.
+
+## License
+
+[MIT](LICENSE).
