@@ -25,6 +25,24 @@ to continue. That state can remain in the conversation. Saving a state file is
 optional and depends on your instructions and the model's available tools.
 Subsequent turns resume from the working state; they do not need another bootstrap.
 
+## Explore the process
+
+After bootstrapping, try these prompts:
+
+```text
+What node are you at?
+```
+
+Asks the model to identify its current position in the process. After a completed
+contribution, it may identify `q:Yield`.
+
+```text
+Trace the last contribution through the graph.
+```
+
+Asks the model to describe what happened and what changed at each operation,
+including any skipped transitions.
+
 ## View the graph
 
 Use [Turtle Explorer](https://github.com/adamjpatterson/ttl-explorer) to explore
